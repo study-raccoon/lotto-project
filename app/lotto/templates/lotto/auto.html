@@ -1,0 +1,26 @@
+{% extends "lotto/base.html" %}
+
+{% block title %}자동 번호 - 6/45 Lotto{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align:center;">
+  <h2>🎲 자동 번호 선택</h2>
+  <p style="color:#555; margin-bottom:16px;">
+    <span class="round-badge">제{{ current_draw.round_number }}회</span>
+  </p>
+  <p style="color:#666; margin-bottom: 32px;">
+    버튼을 클릭하면 6개의 번호가 자동으로 선택됩니다.
+  </p>
+
+  <form method="POST">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-gold" style="font-size:1.1rem; padding: 14px 36px;">
+      🎲 자동 번호 생성 & 구매
+    </button>
+  </form>
+
+  <div style="margin-top: 20px;">
+    <a href="/purchase/" class="btn btn-outline">← 뒤로</a>
+  </div>
+</div>
+{% endblock %}

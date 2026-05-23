@@ -1,0 +1,68 @@
+{% extends "lotto/base.html" %}
+
+{% block title %}판매 내역 - 6/45 Lotto{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom:20px;">🎟️ 판매 내역</h2>
+
+<div class="admin-layout">
+  <div>
+    <div class="sidebar-nav">
+      <a href="/admin-panel/">📊 대시보드</a>
+      <a href="/admin-panel/sales/" class="active">🎟️ 판매 내역</a>
+      <a href="/admin-panel/draw/">🎰 추첨 관리</a>
+      <a href="/admin-panel/winners/">🏆 당첨 내역</a>
+      <a href="/admin-panel/logout/" style="color:#f88; margin-top:12px;">로그아웃</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>전체 판매 내역 ({{ tickets|length }}건)</h3>
+    {% if tickets %}
+      <table style="margin-top:16px;">
+        <thead>
+          <tr>
+            <th>티켓 번호</th>
+            <th>회차</th>
+            <th>선택 번호</th>
+            <th>방법</th>
+            <th>결과</th>
+            <th>구매 일시</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ticket in tickets %}
+          <tr>
+            <td class="ticket-id">{{ ticket.ticket_id|truncatechars:16 }}</td>
+            <td>제{{ ticket.draw.round_number }}회</td>
+            <td>
+              {% for n in ticket.numbers %}
+                <span style="font-size:0.85rem; font-weight:bold;">{{ n }}{% if not forloop.last %}, {% endif %}</span>
+              {% endfor %}
+            </td>
+            <td>{% if ticket.is_manual %}수동{% else %}자동{% endif %}</td>
+            <td>
+              {% if ticket.draw.is_drawn %}
+                {% if ticket.rank == 0 %}<span class="rank-badge rank-0">낙첨</span>
+                {% elif ticket.rank == 1 %}<span class="rank-badge rank-1">1등</span>
+                {% elif ticket.rank == 2 %}<span class="rank-badge rank-2">2등</span>
+                {% elif ticket.rank == 3 %}<span class="rank-badge rank-3">3등</span>
+                {% elif ticket.rank == 4 %}<span class="rank-badge rank-4">4등</span>
+                {% elif ticket.rank == 5 %}<span class="rank-badge rank-5">5등</span>
+                {% else %}<span class="rank-badge rank-0">-</span>
+                {% endif %}
+              {% else %}
+                <span style="color:#aaa; font-size:0.85rem;">추첨 전</span>
+              {% endif %}
+            </td>
+            <td>{{ ticket.purchased_at|date:"m/d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p style="color:#888; margin-top:16px;">판매된 티켓이 없습니다.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

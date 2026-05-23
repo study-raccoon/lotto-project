@@ -1,0 +1,28 @@
+{% extends "lotto/base.html" %}
+
+{% block title %}관리자 로그인 - 6/45 Lotto{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:400px; margin:0 auto;">
+  <h2>🔐 관리자 로그인</h2>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" style="margin-top:16px;">
+    {% csrf_token %}
+    <div style="margin-bottom:14px;">
+      <label style="font-weight:bold; display:block; margin-bottom:6px;">아이디</label>
+      <input type="text" name="username" autocomplete="username"
+        style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-size:1rem;">
+    </div>
+    <div style="margin-bottom:20px;">
+      <label style="font-weight:bold; display:block; margin-bottom:6px;">비밀번호</label>
+      <input type="password" name="password" autocomplete="current-password"
+        style="width:100%; padding:10px; border:1px solid #ccc; border-radius:4px; font-size:1rem;">
+    </div>
+    <button type="submit" class="btn" style="width:100%;">로그인</button>
+  </form>
+</div>
+{% endblock %}

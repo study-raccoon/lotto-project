@@ -1,0 +1,28 @@
+{% extends "lotto/base.html" %}
+
+{% block title %}복권 구매 - 6/45 Lotto{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>🎟️ 복권 구매</h2>
+  <p style="color:#555; margin-bottom:20px;">
+    <span class="round-badge">제{{ current_draw.round_number }}회</span>
+    &nbsp; 구매 방법을 선택하세요.
+  </p>
+
+  <div class="menu-grid">
+    <a href="/purchase/manual/" class="menu-item">
+      ✏️<br><br>수동 번호<br>
+      <small style="font-weight:normal; color:#888; font-size:0.85rem;">직접 6개 선택</small>
+    </a>
+    <a href="/purchase/auto/" class="menu-item">
+      🎲<br><br>자동 번호<br>
+      <small style="font-weight:normal; color:#888; font-size:0.85rem;">랜덤 자동 선택</small>
+    </a>
+  </div>
+
+  <div style="margin-top:20px;">
+    <a href="/" class="btn btn-outline">← 홈으로</a>
+  </div>
+</div>
+{% endblock %}

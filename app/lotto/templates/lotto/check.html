@@ -1,0 +1,102 @@
+{% extends "lotto/base.html" %}
+
+{% block title %}당첨 확인 - 6/45 Lotto{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>✅ 당첨 확인</h2>
+  <p style="color:#666; margin-bottom:20px;">구매 시 발급받은 티켓 번호를 입력하세요.</p>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST">
+    {% csrf_token %}
+    <label style="font-weight:bold;">티켓 번호</label>
+    <div style="display:flex; gap:8px; margin-top:8px; margin-bottom:16px;">
+      <input
+        type="text"
+        name="ticket_id"
+        placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+        style="flex:1; padding:10px; border:1px solid #ccc; border-radius:4px; font-family:monospace; font-size:0.9rem;"
+        value="{% if ticket %}{{ ticket.ticket_id }}{% endif %}"
+      >
+      <button type="submit" class="btn btn-gold">확인</button>
+    </div>
+  </form>
+
+  {% if ticket %}
+    <hr style="margin: 24px 0;">
+    <h3>조회 결과</h3>
+
+    <table style="margin-top:12px;">
+      <tr><th>티켓 번호</th><td class="ticket-id">{{ ticket.ticket_id }}</td></tr>
+      <tr><th>구매 회차</th><td>제{{ ticket.draw.round_number }}회</td></tr>
+      <tr><th>구매 일시</th><td>{{ ticket.purchased_at|date:"Y년 m월 d일 H:i" }}</td></tr>
+      <tr><th>선택 방법</th><td>{% if ticket.is_manual %}수동{% else %}자동{% endif %}</td></tr>
+      <tr>
+        <th>선택 번호</th>
+        <td>
+          {% for n in ticket.numbers %}
+            {% if n <= 9 %}<span class="number-ball ball-1-9">{{ n }}</span>
+            {% elif n <= 19 %}<span class="number-ball ball-10-19">{{ n }}</span>
+            {% elif n <= 29 %}<span class="number-ball ball-20-29">{{ n }}</span>
+            {% elif n <= 39 %}<span class="number-ball ball-30-39">{{ n }}</span>
+            {% else %}<span class="number-ball ball-40-45">{{ n }}</span>
+            {% endif %}
+          {% endfor %}
+        </td>
+      </tr>
+
+      {% if ticket.draw.is_drawn %}
+        <tr>
+          <th>당첨 번호</th>
+          <td>
+            {% for n in ticket.draw.winning_numbers %}
+              {% if n <= 9 %}<span class="number-ball ball-1-9">{{ n }}</span>
+              {% elif n <= 19 %}<span class="number-ball ball-10-19">{{ n }}</span>
+              {% elif n <= 29 %}<span class="number-ball ball-20-29">{{ n }}</span>
+              {% elif n <= 39 %}<span class="number-ball ball-30-39">{{ n }}</span>
+              {% else %}<span class="number-ball ball-40-45">{{ n }}</span>
+              {% endif %}
+            {% endfor %}
+            &nbsp;+&nbsp;
+            <span class="number-ball ball-30-39 ball-bonus">{{ ticket.draw.bonus_number }}</span>
+            <small style="color:#888;">(보너스)</small>
+          </td>
+        </tr>
+        <tr>
+          <th>결과</th>
+          <td>
+            {% if rank == 0 %}
+              <span class="rank-badge rank-0">낙첨</span>
+            {% elif rank == 1 %}
+              <span class="rank-badge rank-1">🏆 1등!</span>
+            {% elif rank == 2 %}
+              <span class="rank-badge rank-2">🥈 2등</span>
+            {% elif rank == 3 %}
+              <span class="rank-badge rank-3">🥉 3등</span>
+            {% elif rank == 4 %}
+              <span class="rank-badge rank-4">4등</span>
+            {% elif rank == 5 %}
+              <span class="rank-badge rank-5">5등</span>
+            {% else %}
+              <span class="rank-badge rank-0">-</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr>
+          <th>추첨 상태</th>
+          <td style="color:#888;">아직 추첨 전입니다.</td>
+        </tr>
+      {% endif %}
+    </table>
+  {% endif %}
+
+  <div style="margin-top:20px;">
+    <a href="/" class="btn btn-outline">← 홈으로</a>
+  </div>
+</div>
+{% endblock %}

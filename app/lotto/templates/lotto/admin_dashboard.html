@@ -1,0 +1,79 @@
+{% extends "lotto/base.html" %}
+
+{% block title %}관리자 대시보드 - 6/45 Lotto{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom:20px;">🛠️ 관리자 대시보드</h2>
+
+<div class="admin-layout">
+  <div>
+    <div class="sidebar-nav">
+      <a href="/admin-panel/" class="active">📊 대시보드</a>
+      <a href="/admin-panel/sales/">🎟️ 판매 내역</a>
+      <a href="/admin-panel/draw/">🎰 추첨 관리</a>
+      <a href="/admin-panel/winners/">🏆 당첨 내역</a>
+      <a href="/admin-panel/logout/" style="color:#f88; margin-top:12px;">로그아웃</a>
+    </div>
+  </div>
+
+  <div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;">
+      <div class="card" style="text-align:center; padding:20px;">
+        <div style="font-size:2rem; font-weight:bold; color:#1a1a2e;">{{ total_tickets }}</div>
+        <div style="color:#888; font-size:0.9rem;">총 판매 티켓</div>
+      </div>
+      <div class="card" style="text-align:center; padding:20px;">
+        <div style="font-size:2rem; font-weight:bold; color:#1a1a2e;">{{ total_draws }}</div>
+        <div style="color:#888; font-size:0.9rem;">완료된 추첨</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>현재 진행 회차</h3>
+      <p style="margin-top:8px; color:#555;">
+        <span class="round-badge">제{{ current_draw.round_number }}회</span>
+        &nbsp; 티켓 판매 중
+      </p>
+      <div style="margin-top:12px;">
+        <a href="/admin-panel/draw/" class="btn btn-gold">추첨하기 →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>최근 추첨 내역</h3>
+      {% if recent_draws %}
+        <table style="margin-top:12px;">
+          <thead>
+            <tr>
+              <th>회차</th>
+              <th>당첨 번호</th>
+              <th>추첨 일시</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for draw in recent_draws %}
+            <tr>
+              <td>제{{ draw.round_number }}회</td>
+              <td>
+                {% for n in draw.winning_numbers %}
+                  {% if n <= 9 %}<span class="number-ball ball-1-9" style="width:28px;height:28px;font-size:0.75rem;">{{ n }}</span>
+                  {% elif n <= 19 %}<span class="number-ball ball-10-19" style="width:28px;height:28px;font-size:0.75rem;">{{ n }}</span>
+                  {% elif n <= 29 %}<span class="number-ball ball-20-29" style="width:28px;height:28px;font-size:0.75rem;">{{ n }}</span>
+                  {% elif n <= 39 %}<span class="number-ball ball-30-39" style="width:28px;height:28px;font-size:0.75rem;">{{ n }}</span>
+                  {% else %}<span class="number-ball ball-40-45" style="width:28px;height:28px;font-size:0.75rem;">{{ n }}</span>
+                  {% endif %}
+                {% endfor %}
+                + <span class="number-ball ball-30-39 ball-bonus" style="width:28px;height:28px;font-size:0.75rem;">{{ draw.bonus_number }}</span>
+              </td>
+              <td>{{ draw.draw_date|date:"m/d H:i" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p style="color:#888; margin-top:8px;">아직 추첨 내역이 없습니다.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

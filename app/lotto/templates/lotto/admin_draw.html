@@ -1,0 +1,148 @@
+{% extends "lotto/base.html" %}
+
+{% block title %}추첨 관리 - 6/45 Lotto{% endblock %}
+
+{% block content %}
+<h2 style="margin-bottom:20px;">🎰 추첨 관리</h2>
+
+<div class="admin-layout">
+  <div>
+    <div class="sidebar-nav">
+      <a href="/admin-panel/">📊 대시보드</a>
+      <a href="/admin-panel/sales/">🎟️ 판매 내역</a>
+      <a href="/admin-panel/draw/" class="active">🎰 추첨 관리</a>
+      <a href="/admin-panel/winners/">🏆 당첨 내역</a>
+      <a href="/admin-panel/logout/" style="color:#f88; margin-top:12px;">로그아웃</a>
+    </div>
+  </div>
+
+  <div>
+    {% if message %}
+      <div class="alert alert-success">{{ message }}</div>
+    {% endif %}
+    {% if error %}
+      <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>현재 회차: <span class="round-badge">제{{ current_draw.round_number }}회</span></h3>
+      <p style="color:#888; margin-top:8px; font-size:0.9rem;">
+        현재 회차의 판매 티켓: {{ current_draw.tickets.count }}장
+      </p>
+    </div>
+
+    <!-- 자동 추첨 -->
+    <div class="card" style="margin-bottom:20px;">
+      <h3>🎲 자동 추첨</h3>
+      <p style="color:#666; margin: 8px 0 16px;">시스템이 자동으로 6개의 번호와 보너스 번호를 추첨합니다.</p>
+      <form method="POST">
+        {% csrf_token %}
+        <button type="submit" name="action" value="draw_auto" class="btn btn-gold"
+          onclick="return confirm('제{{ current_draw.round_number }}회 자동 추첨을 시작합니까?')">
+          🎲 자동 추첨 실행
+        </button>
+      </form>
+    </div>
+
+    <!-- 수동 추첨 -->
+    <div class="card">
+      <h3>✏️ 수동 추첨</h3>
+      <p style="color:#666; margin: 8px 0 16px;">관리자가 직접 당첨 번호를 입력합니다.</p>
+      <form method="POST" id="manual-draw-form">
+        {% csrf_token %}
+
+        <label style="font-weight:bold;">당첨 번호 6개 선택</label>
+        <p style="font-size:0.85rem; color:#999; margin-bottom:8px;" id="draw-counter">선택: 0 / 6</p>
+
+        <div class="number-select-grid" id="draw-grid"></div>
+
+        <div style="margin: 16px 0;">
+          <label style="font-weight:bold; display:block; margin-bottom:8px;">보너스 번호</label>
+          <select name="bonus_number" id="bonus-select"
+            style="padding:8px; border:1px solid #ccc; border-radius:4px; font-size:1rem;">
+            <option value="">-- 보너스 번호 선택 --</option>
+            {% for i in "123456789012345678901234567890123456789012345" %}{% endfor %}
+          </select>
+        </div>
+
+        <button type="submit" name="action" value="draw_manual" class="btn"
+          onclick="return confirm('수동 추첨을 확정합니까?')">
+          ✏️ 수동 추첨 확정
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const grid = document.getElementById('draw-grid');
+  const counter = document.getElementById('draw-counter');
+  const bonusSelect = document.getElementById('bonus-select');
+  const form = document.getElementById('manual-draw-form');
+  let selected = new Set();
+
+  // 번호 버튼 생성
+  for (let i = 1; i <= 45; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'number-btn';
+    btn.textContent = i;
+    btn.dataset.num = i;
+    btn.addEventListener('click', () => toggle(i, btn));
+    grid.appendChild(btn);
+  }
+
+  // 보너스 번호 옵션 초기화
+  function refreshBonus() {
+    const current = bonusSelect.value;
+    bonusSelect.innerHTML = '<option value="">-- 보너스 번호 선택 --</option>';
+    for (let i = 1; i <= 45; i++) {
+      if (!selected.has(i)) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = i;
+        if (String(i) === current) opt.selected = true;
+        bonusSelect.appendChild(opt);
+      }
+    }
+  }
+
+  function toggle(num, btn) {
+    if (selected.has(num)) {
+      selected.delete(num);
+      btn.classList.remove('selected');
+    } else {
+      if (selected.size >= 6) return;
+      selected.add(num);
+      btn.classList.add('selected');
+    }
+    counter.textContent = `선택: ${selected.size} / 6`;
+    refreshBonus();
+  }
+
+  refreshBonus();
+
+  form.addEventListener('submit', (e) => {
+    if (e.submitter && e.submitter.value === 'draw_manual') {
+      if (selected.size !== 6) {
+        alert('6개의 번호를 선택해주세요.');
+        e.preventDefault();
+        return;
+      }
+      if (!bonusSelect.value) {
+        alert('보너스 번호를 선택해주세요.');
+        e.preventDefault();
+        return;
+      }
+      // hidden inputs 추가
+      [...selected].forEach(n => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden';
+        inp.name = 'winning_numbers';
+        inp.value = n;
+        form.appendChild(inp);
+      });
+    }
+  });
+</script>
+{% endblock %}

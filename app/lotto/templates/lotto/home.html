@@ -1,0 +1,26 @@
+{% extends "lotto/base.html" %}
+
+{% block title %}홈 - 6/45 Lotto{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align:center; padding: 48px 32px;">
+  <div style="font-size: 3rem; font-weight: 900; letter-spacing: 2px; color: #1a1a2e;">
+    🎰 6/45 Lotto
+  </div>
+  <p style="margin-top: 10px; color: #555; font-size: 1rem;">
+    1부터 45까지의 숫자 중 6개를 선택하세요!
+  </p>
+  <div style="margin-top: 8px;">
+    <span class="round-badge">현재 회차: 제{{ current_draw.round_number }}회</span>
+  </div>
+
+  <div class="menu-grid" style="margin-top: 32px; max-width: 500px; margin-left: auto; margin-right: auto;">
+    <a href="/purchase/" class="menu-item">
+      🎟️<br>복권 구매
+    </a>
+    <a href="/check/" class="menu-item">
+      ✅<br>당첨 확인
+    </a>
+  </div>
+</div>
+{% endblock %}
